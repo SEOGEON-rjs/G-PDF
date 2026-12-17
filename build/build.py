@@ -16,6 +16,12 @@ import shutil
 import subprocess
 import sys
 
+try:                                    # 영어 Windows(빌드 서버) 콘솔에서도 한글 출력이 멈추지 않게
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from app_info import APP_NAME, APP_VERSION, SOURCE_URL  # noqa: E402
