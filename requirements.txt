@@ -1,0 +1,11 @@
+PySide6>=6.6
+pymupdf>=1.24
+pillow>=10      # 선택: 여러 페이지 TIF 저장, WebP 열기
+# OCR: Windows 내장 OCR 연결용 (수 MB)
+winrt-runtime>=3.1; sys_platform == "win32"
+winrt-Windows.Media.Ocr>=3.1; sys_platform == "win32"
+winrt-Windows.Globalization>=3.1; sys_platform == "win32"
+winrt-Windows.Graphics.Imaging>=3.1; sys_platform == "win32"
+winrt-Windows.Storage.Streams>=3.1; sys_platform == "win32"
+winrt-Windows.Foundation>=3.1; sys_platform == "win32"
+winrt-Windows.Foundation.Collections>=3.1; sys_platform == "win32"

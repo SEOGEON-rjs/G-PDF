@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+dist/
+*.build/
+*.dist/
+*.onefile-build/
+.venv/
+venv/
+*.log
+nuitka-crash-report.xml
