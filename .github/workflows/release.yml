@@ -1,6 +1,6 @@
 # main 에 올라온 app_info.py 의 버전(APP_VERSION)에 해당하는 릴리즈가 없으면
 # Windows 에서 점검 → exe → 설치 파일을 만들어 GitHub Releases(v<버전>)에 올림
-#   - 버전을 올려(app_info.py) main 에 push 하면 자동으로 실행
+#   - 버전을 올려(app_info.py) main 에 push 하면 자동으로 실행 (build/ 폴더가 바뀌어도 실행)
 #   - 이미 그 버전 릴리즈가 있으면 빌드하지 않고 끝냄
 #   - Actions 탭에서 수동 실행(Run workflow)도 가능
 # 올리는 파일: G-PDF_Setup_<버전>.exe, G-PDF_Setup.exe(고정 이름 — releases/latest/download 링크용)
@@ -11,6 +11,7 @@ on:
     branches: [main]
     paths:
       - "app_info.py"
+      - "build/**"
       - ".github/workflows/release.yml"
   workflow_dispatch:
 

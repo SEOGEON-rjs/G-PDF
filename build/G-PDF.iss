@@ -20,9 +20,11 @@ AppSupportURL={#SourceUrl}
 DefaultDirName={autopf}\G-PDF
 DefaultGroupName=G-PDF
 DisableProgramGroupPage=yes
-; 관리자 권한 없이 내 계정에만 설치 가능 (회사 PC 고려). 모든 사용자용은 설치 중 선택
+; 묻지 않고 권장 설정으로 설치: 관리자 권한 없이 내 계정에 설치 (회사 PC 고려)
+; 설치 방식·폴더·추가 작업·준비 화면은 건너뜀 (개인정보 안내 → 설치 → 완료)
 PrivilegesRequired=lowest
-PrivilegesRequiredOverridesAllowed=dialog
+DisableDirPage=yes
+DisableReadyPage=yes
 OutputDir=..\dist
 OutputBaseFilename=G-PDF_Setup_{#AppVersion}
 SetupIconFile=..\assets\G-PDF.ico
@@ -45,10 +47,6 @@ korean.WizardLicense=개인정보 처리 안내
 korean.LicenseLabel=설치하기 전에 다음 내용을 읽어 주세요.
 korean.LicenseLabel3=G-PDF 가 보내는 정보와 이용 목적입니다. 설치한 뒤 [파일] 메뉴에서 보내기를 끌 수 있습니다.
 
-[Tasks]
-Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
-Name: "pdfassoc"; Description: "PDF 파일의 '연결 프로그램' 목록에 G-PDF 추가 (기본 프로그램 지정은 Windows 설정에서)"; GroupDescription: "파일 연결:"
-
 [Files]
 Source: "..\dist\main.dist\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
@@ -56,19 +54,20 @@ Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\G-PDF"; Filename: "{app}\{#AppExe}"
-Name: "{autodesktop}\G-PDF"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
+Name: "{autodesktop}\G-PDF"; Filename: "{app}\{#AppExe}"
 
 [Registry]
+; 바탕화면 아이콘과 아래 '연결 프로그램' 등록은 항상 함
 ; '연결 프로그램'·'기본 앱' 목록에 나타나도록 등록 (기본 프로그램을 강제로 바꾸지는 않음)
-Root: HKA; Subkey: "Software\Classes\G-PDF.Document"; ValueType: string; ValueName: ""; ValueData: "PDF 문서 (G-PDF)"; Flags: uninsdeletekey; Tasks: pdfassoc
-Root: HKA; Subkey: "Software\Classes\G-PDF.Document\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#AppExe},0"; Tasks: pdfassoc
-Root: HKA; Subkey: "Software\Classes\G-PDF.Document\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExe}"" ""%1"""; Tasks: pdfassoc
-Root: HKA; Subkey: "Software\Classes\.pdf\OpenWithProgids"; ValueType: string; ValueName: "G-PDF.Document"; ValueData: ""; Flags: uninsdeletevalue; Tasks: pdfassoc
-Root: HKA; Subkey: "Software\Classes\Applications\{#AppExe}\SupportedTypes"; ValueType: string; ValueName: ".pdf"; ValueData: ""; Flags: uninsdeletekey; Tasks: pdfassoc
-Root: HKA; Subkey: "Software\G-PDF\Capabilities"; ValueType: string; ValueName: "ApplicationName"; ValueData: "G-PDF"; Flags: uninsdeletekey; Tasks: pdfassoc
-Root: HKA; Subkey: "Software\G-PDF\Capabilities"; ValueType: string; ValueName: "ApplicationDescription"; ValueData: "PDF 뷰어·편집기"; Tasks: pdfassoc
-Root: HKA; Subkey: "Software\G-PDF\Capabilities\FileAssociations"; ValueType: string; ValueName: ".pdf"; ValueData: "G-PDF.Document"; Tasks: pdfassoc
-Root: HKA; Subkey: "Software\RegisteredApplications"; ValueType: string; ValueName: "G-PDF"; ValueData: "Software\G-PDF\Capabilities"; Flags: uninsdeletevalue; Tasks: pdfassoc
+Root: HKA; Subkey: "Software\Classes\G-PDF.Document"; ValueType: string; ValueName: ""; ValueData: "PDF 문서 (G-PDF)"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\G-PDF.Document\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#AppExe},0"
+Root: HKA; Subkey: "Software\Classes\G-PDF.Document\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExe}"" ""%1"""
+Root: HKA; Subkey: "Software\Classes\.pdf\OpenWithProgids"; ValueType: string; ValueName: "G-PDF.Document"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Classes\Applications\{#AppExe}\SupportedTypes"; ValueType: string; ValueName: ".pdf"; ValueData: ""; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\G-PDF\Capabilities"; ValueType: string; ValueName: "ApplicationName"; ValueData: "G-PDF"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\G-PDF\Capabilities"; ValueType: string; ValueName: "ApplicationDescription"; ValueData: "PDF 뷰어·편집기"
+Root: HKA; Subkey: "Software\G-PDF\Capabilities\FileAssociations"; ValueType: string; ValueName: ".pdf"; ValueData: "G-PDF.Document"
+Root: HKA; Subkey: "Software\RegisteredApplications"; ValueType: string; ValueName: "G-PDF"; ValueData: "Software\G-PDF\Capabilities"; Flags: uninsdeletevalue
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,G-PDF}"; Flags: nowait postinstall skipifsilent
