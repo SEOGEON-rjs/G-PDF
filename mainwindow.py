@@ -2,6 +2,7 @@
 """메인 창: 리본(홈/페이지/변환), 문서 탭, 하단 상태바(페이지 이동·배율), 저장 흐름, 도구 실행"""
 import os
 import re
+import sys
 
 from PySide6.QtCore import QRect, QRectF, QSettings, QSize, Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QAction, QActionGroup, QColor, QFont, QIcon, QIntValidator, QKeySequence, QPainter
@@ -9,7 +10,7 @@ from PySide6.QtPrintSupport import QPrintDialog, QPrinter
 from PySide6.QtWidgets import (QApplication, QComboBox, QDialog, QDialogButtonBox, QFileDialog,
                                QFormLayout, QHBoxLayout, QInputDialog, QLabel, QLineEdit,
                                QListWidget, QListWidgetItem, QMainWindow, QMenu, QMessageBox,
-                               QProgressDialog, QSplitter, QStackedWidget, QStyle,
+                               QPlainTextEdit, QProgressDialog, QSplitter, QStackedWidget, QStyle,
                                QStyledItemDelegate, QTabWidget, QToolBar, QToolButton, QVBoxLayout,
                                QWidget)
 
@@ -17,7 +18,7 @@ import engine as E
 import usage
 import pymupdf
 import icons
-from app_info import APP_ID, APP_NAME, APP_VERSION, AUTHOR, OLD_APP_IDS, ORG_NAME, SOURCE_URL
+from app_info import APP_ID, APP_NAME, APP_VERSION, AUTHOR, COPYRIGHT_YEAR, OLD_APP_IDS, ORG_NAME, SOURCE_URL
 from dialogs import (CompareDialog, CompressDialog, ExtractDialog, OcrDialog, HeaderFooterDialog, ImagesToPdfDialog, MergeDialog,
                      PrintOptionsDialog, ScaleDialog, ToImageDialog, WatermarkDialog)
 from pages import OPEN_DOCS, PagePanel
@@ -1868,16 +1869,57 @@ class MainWindow(QMainWindow):
                     20000)
 
     def show_about(self):
-        QMessageBox.about(
-            self, f"{APP_NAME} 정보",
-            f"<b>{APP_NAME}</b> {APP_VERSION}<br>제작자 : {AUTHOR}<br><br>"
-            "이 프로그램은 GNU Affero General Public License v3(AGPL-3.0)에 따라 배포되는 "
-            "자유 소프트웨어입니다. 소스 코드는 아래 주소에서 받을 수 있습니다.<br>"
-            f"<a href='{SOURCE_URL}'>{SOURCE_URL}</a><br><br>"
-            "PDF 엔진: PyMuPDF / MuPDF (© Artifex Software, AGPL-3.0)<br>"
-            "UI: Qt for Python (PySide6, LGPL-3.0)<br><br>"
-            + (f"사용 현황 보내기: 켬 · 설치 ID {usage.install_id()}" if self.usage_enabled()
-               else "사용 현황 보내기: 끔") + "  ([파일] 메뉴에서 바꿈)")
+        dlg = QDialog(self)
+        dlg.setWindowTitle(f"{APP_NAME} 정보")
+        lab = QLabel(f"<b>{APP_NAME}</b> {APP_VERSION}<br>제작자 : {AUTHOR}<br><br>"
+                     f"© {COPYRIGHT_YEAR} {AUTHOR} · AGPL-3.0 · 보증 없음")
+        bb = QDialogButtonBox(QDialogButtonBox.Ok)
+        b_lic = bb.addButton("라이선스", QDialogButtonBox.ActionRole)
+        b_lic.clicked.connect(lambda: self.show_license(dlg))
+        bb.accepted.connect(dlg.accept)
+        lay = QVBoxLayout(dlg)
+        lay.addWidget(lab)
+        lay.addWidget(bb)
+        dlg.exec()
+
+    def show_license(self, parent=None):
+        """라이선스·오픈소스 표기 (AGPL 이 요구하는 안내를 모아 둔 창)"""
+        text = None
+        for d in (os.path.dirname(os.path.abspath(sys.argv[0])), os.path.dirname(os.path.abspath(__file__))):
+            f = os.path.join(d, "LICENSE")
+            if os.path.isfile(f):
+                try:
+                    with open(f, encoding="utf-8") as fh:
+                        text = fh.read()
+                    break
+                except OSError:
+                    pass
+        dlg = QDialog(parent or self)
+        dlg.setWindowTitle("라이선스")
+        head = QLabel(
+            f"{APP_NAME} © {COPYRIGHT_YEAR} {AUTHOR}<br>"
+            "이 프로그램은 GNU Affero General Public License v3(AGPL-3.0)에 따라 누구나 사용·수정·배포할 수 있으며, "
+            "어떠한 보증도 없습니다.<br>"
+            f"소스 코드 : <a href='{SOURCE_URL}'>{SOURCE_URL}</a><br><br>"
+            "사용한 오픈소스<br>"
+            "· PDF 엔진: PyMuPDF / MuPDF (© Artifex Software, AGPL-3.0)<br>"
+            "· UI: Qt for Python (PySide6, © The Qt Company, LGPL-3.0)<br>"
+            + ("" if usage.disabled_by_env() else
+               f"<br><span style='color:gray'>설치 ID : {usage.install_id()}</span>"))
+        head.setWordWrap(True)
+        head.setOpenExternalLinks(True)
+        head.setTextInteractionFlags(Qt.TextBrowserInteraction)
+        body = QPlainTextEdit()
+        body.setReadOnly(True)
+        body.setPlainText(text or "라이선스 전문: https://www.gnu.org/licenses/agpl-3.0.html")
+        bb = QDialogButtonBox(QDialogButtonBox.Ok)
+        bb.accepted.connect(dlg.accept)
+        lay = QVBoxLayout(dlg)
+        lay.addWidget(head)
+        lay.addWidget(body, 1)
+        lay.addWidget(bb)
+        dlg.resize(640, 560)
+        dlg.exec()
 
     # ------------------------------------------------------------ 드래그앤드롭
     def dragEnterEvent(self, e):
