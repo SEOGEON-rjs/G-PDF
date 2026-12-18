@@ -52,6 +52,8 @@ korean.LicenseLabel3=G-PDF 가 보내는 정보와 이용 목적입니다. 설�
 [Files]
 Source: "..\dist\main.dist\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
+; PDF 파일 아이콘 (프로그램 아이콘과 구분되게 문서 모양)
+Source: "..\assets\G-PDF_doc.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
@@ -62,7 +64,7 @@ Name: "{autodesktop}\G-PDF"; Filename: "{app}\{#AppExe}"
 ; 바탕화면 아이콘과 아래 '연결 프로그램' 등록은 항상 함
 ; '연결 프로그램'·'기본 앱' 목록에 나타나도록 등록 (기본 프로그램을 강제로 바꾸지는 않음)
 Root: HKA; Subkey: "Software\Classes\G-PDF.Document"; ValueType: string; ValueName: ""; ValueData: "PDF 문서 (G-PDF)"; Flags: uninsdeletekey
-Root: HKA; Subkey: "Software\Classes\G-PDF.Document\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#AppExe},0"
+Root: HKA; Subkey: "Software\Classes\G-PDF.Document\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\G-PDF_doc.ico"
 Root: HKA; Subkey: "Software\Classes\G-PDF.Document\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExe}"" ""%1"""
 Root: HKA; Subkey: "Software\Classes\.pdf\OpenWithProgids"; ValueType: string; ValueName: "G-PDF.Document"; ValueData: ""; Flags: uninsdeletevalue
 Root: HKA; Subkey: "Software\Classes\Applications\{#AppExe}\SupportedTypes"; ValueType: string; ValueName: ".pdf"; ValueData: ""; Flags: uninsdeletekey
