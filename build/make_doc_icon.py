@@ -1,9 +1,10 @@
-# PDF 파일 아이콘(assets/G-PDF_doc.ico) 만들기 — 앱 아이콘의 G 를 가져와 문서 모양 아이콘을 그림
+# G-PDF 아이콘 만들기 — 예전 아이콘(build/icon_src/G-PDF_old.ico)의 G 를 가져와 문서 모양 아이콘을 그림
+# 결과: assets/G-PDF.ico (프로그램), assets/G-PDF_doc.ico (PDF 파일, 같은 그림), assets/G-PDF.png (512px)
 import os
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 RED=(217,48,37,255); FOLD=(244,178,170,255)
-app=Image.open(os.path.join(ROOT,'assets','G-PDF.ico')); app.size=(256,256); app.load(); app=app.convert('RGBA')
+app=Image.open(os.path.join(ROOT,'build','icon_src','G-PDF_old.ico')); app.size=(256,256); app.load(); app=app.convert('RGBA')
 gmark=app.crop((60,72,196,200)).copy()
 px=gmark.load()
 for yy in range(gmark.size[1]):
@@ -32,7 +33,9 @@ def draw(n, text=True, g=True):
     return im.resize((n,n),Image.LANCZOS)
 sizes=[16,24,32,48,64,128,256]
 imgs=[draw(n, text=n>=32, g=n>=48) for n in sizes]
-imgs[-1].save(os.path.join(ROOT,'assets','G-PDF_doc.ico'),sizes=[(n,n) for n in sizes],append_images=imgs[:-1])
+for name in ('G-PDF.ico','G-PDF_doc.ico'):
+    imgs[-1].save(os.path.join(ROOT,'assets',name),sizes=[(n,n) for n in sizes],append_images=imgs[:-1])
+draw(512).save(os.path.join(ROOT,'assets','G-PDF.png'))
 # preview sheet
 sheet=Image.new('RGBA',(sum(sizes)+20*len(sizes)+20,276),(240,240,240,255)); x=20
 for im in imgs: sheet.alpha_composite(im,(x,(276-im.size[1])//2)); x+=im.size[0]+20

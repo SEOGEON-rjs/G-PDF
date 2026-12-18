@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """툴바 아이콘 — 외부 이미지 파일 없이 코드로 그린다 (배포 시 리소스 파일 불필요)."""
 import math
+import os
 
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import (QColor, QFont, QIcon, QLinearGradient, QPainter, QPainterPath, QPen,
@@ -449,8 +450,14 @@ def icon(kind):
         return _cache[kind]
     ic = QIcon()
     if kind == "app":
-        for size in (16, 20, 24, 32, 40, 48, 64, 128, 256):
-            ic.addPixmap(app_pixmap(size))
+        # 프로그램 아이콘: assets/G-PDF.ico (exe·설치 파일과 같은 그림). 못 읽으면 코드로 그린 예전 아이콘
+        f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "G-PDF.ico")
+        if os.path.isfile(f):
+            ic = QIcon(f)
+        if ic.isNull():
+            ic = QIcon()
+            for size in (16, 20, 24, 32, 40, 48, 64, 128, 256):
+                ic.addPixmap(app_pixmap(size))
         _cache[kind] = ic
         return ic
     for size in (24, 48, 96):
