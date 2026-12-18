@@ -31,8 +31,38 @@ def draw(n, text=True, g=True):
         gs=360; gm=gmark.resize((gs,int(gs*gmark.size[1]/gmark.size[0])),Image.LANCZOS)
         im.alpha_composite(gm,(int((L+R-f)/2-gs/2+40),130))
     return im.resize((n,n),Image.LANCZOS)
-sizes=[16,24,32,48,64,128,256]
-imgs=[draw(n, text=n>=24, g=True) for n in sizes]   # 작은 크기에도 G 를 넣음 (16px 은 글자 없이 띠만)
+# 작은 크기(16~32px)는 픽셀에 맞춰 따로 그림: 큰 G + 얇은 띠 (32px 만 PDF 글자)
+GRAY=(150,150,150,255); WHITE=(255,255,255,255)
+def small(n, text=False):
+    k=16; S=n*k; im=Image.new('RGBA',(S,S),(0,0,0,0)); d=ImageDraw.Draw(im)
+    P=lambda v: v*k
+    L,R,T,B=1,n-1,0,n           # 픽셀 경계에 맞춤
+    f=max(3,round(n*0.27))
+    page=[(P(L),P(T)),(P(R-f),P(T)),(P(R),P(T+f)),(P(R),P(B)),(P(L),P(B))]
+    d.polygon(page,fill=GRAY)
+    ins=[(P(L)+k,P(T)+k),(P(R-f)-k*0.4,P(T)+k),(P(R)-k,P(T+f)+k*0.4),(P(R)-k,P(B)-k),(P(L)+k,P(B)-k)]
+    d.polygon(ins,fill=WHITE)
+    d.polygon([(P(R-f),P(T)),(P(R-f),P(T+f)),(P(R),P(T+f))],fill=GRAY)
+    d.polygon([(P(R-f)+k,P(T)+k*2),(P(R-f)+k,P(T+f)-k),(P(R)-k*2,P(T+f)-k)],fill=FOLD)
+    bt=round(n*(0.56 if text else 0.68)); bb=n-1 if n<24 else round(n*0.90)
+    d.rectangle([P(0),P(bt),P(n)-1,P(bb)-1],fill=RED)
+    # G: 고리 + 가로 막대
+    gh=bt-1-1            # G 높이(px): 위 여백 1, 띠와 간격 1
+    if n>=32: gh=bt-2-1
+    cy=(1+ (1+gh))/2 + (0.5 if n>=32 else 0)
+    cx=(L+R-1)/2 - (0.5 if n<24 else 1)
+    r=gh/2; t=max(1.6, r*0.42)
+    box=[P(cx-r),P(cy-r),P(cx+r),P(cy+r)]
+    d.pieslice(box,start=0,end=330,fill=RED)   # 오른쪽 위가 열린 고리
+    ri=r-t; d.ellipse([P(cx-ri),P(cy-ri),P(cx+ri),P(cy+ri)],fill=WHITE)
+    d.rectangle([P(cx),P(cy-t/2),P(cx+r),P(cy+t/2)],fill=RED)   # 가로 막대
+    if text:
+        fs=int((bb-bt)*k*0.78); font=ImageFont.truetype(FONT,fs)
+        tw=d.textlength('PDF',font=font); bx=d.textbbox((0,0),'PDF',font=font)
+        d.text(((S-tw)/2,(P(bt)+P(bb))/2-(bx[1]+bx[3])/2),'PDF',font=font,fill=WHITE)
+    return im.resize((n,n),Image.BOX)
+sizes=[16,20,24,32,48,64,128,256]
+imgs=[small(n, text=n>=32) if n<=32 else draw(n) for n in sizes]
 for name in ('G-PDF.ico','G-PDF_doc.ico'):
     imgs[-1].save(os.path.join(ROOT,'assets',name),sizes=[(n,n) for n in sizes],append_images=imgs[:-1])
 draw(512).save(os.path.join(ROOT,'assets','G-PDF.png'))
