@@ -36,7 +36,9 @@ WizardStyle=modern
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 ChangesAssociations=yes
-CloseApplications=yes
+; 실행 중인 G-PDF 는 아래 [Code] 에서 직접 끈다
+; (창 없는 작업 프로세스가 남아 있으면 Windows 의 '자동으로 닫기'가 실패하기 때문)
+CloseApplications=no
 VersionInfoVersion={#AppVersion}
 
 [Languages]
@@ -71,3 +73,68 @@ Root: HKA; Subkey: "Software\RegisteredApplications"; ValueType: string; ValueNa
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,G-PDF}"; Flags: nowait postinstall skipifsilent
+
+[Code]
+function GPdfRunning(): Boolean;
+var
+  rc: Integer;
+begin
+  { tasklist 결과에 G-PDF.exe 가 있으면 find 가 0 을 돌려줌 }
+  Result := Exec(ExpandConstant('{cmd}'),
+    '/C tasklist /FI "IMAGENAME eq {#AppExe}" /NH | find /I "{#AppExe}" >nul',
+    '', SW_HIDE, ewWaitUntilTerminated, rc) and (rc = 0);
+end;
+
+{ 실행 중인 G-PDF(작업 프로세스 포함)를 모두 끈다. 다 꺼지면 True }
+function KillGPdf(): Boolean;
+var
+  rc, i: Integer;
+begin
+  for i := 1 to 3 do
+  begin
+    Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /T /IM {#AppExe}', '',
+      SW_HIDE, ewWaitUntilTerminated, rc);
+    Sleep(800);
+    if not GPdfRunning() then
+    begin
+      Result := True;
+      exit;
+    end;
+  end;
+  Result := not GPdfRunning();
+end;
+
+{ 실행 중이면 물어본 뒤 끈다. 계속하면 True }
+function CloseGPdf(Silent: Boolean): Boolean;
+begin
+  Result := True;
+  if not GPdfRunning() then
+    exit;
+  if not Silent then
+    if MsgBox('G-PDF 가 실행 중입니다.' + #13#10 +
+              '계속하면 G-PDF 를 끄고 진행합니다. 저장하지 않은 내용은 사라집니다.' + #13#10#13#10 +
+              '계속할까요?', mbConfirmation, MB_YESNO) <> IDYES then
+    begin
+      Result := False;
+      exit;
+    end;
+  if not KillGPdf() then
+  begin
+    if not Silent then
+      MsgBox('G-PDF 를 끄지 못했습니다. 작업 관리자에서 G-PDF 를 끈 뒤 다시 실행해 주세요.',
+             mbError, MB_OK);
+    Result := False;
+  end;
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
+  Result := '';
+  if not CloseGPdf(WizardSilent()) then
+    Result := 'G-PDF 가 실행 중이어서 설치를 멈췄습니다. G-PDF 를 끈 뒤 다시 실행해 주세요.';
+end;
+
+function InitializeUninstall(): Boolean;
+begin
+  Result := CloseGPdf(UninstallSilent());
+end;
