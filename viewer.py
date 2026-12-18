@@ -197,7 +197,7 @@ class DocView(QGraphicsView):
         self.setFocusPolicy(Qt.StrongFocus)
 
         self.zoom = 1.0
-        self.fit_mode = "width"               # "width" | "page" | None
+        self.fit_mode = "page"                # "width" | "page" | None (파일 열 때 기본: 쪽 맞춤)
         self.rot = 0
         self.mode = "select"
         self.cur_page = 0
