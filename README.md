@@ -188,10 +188,10 @@ ocr.py           OCR — Windows 내장/RapidOCR 엔진, 페이지 조각 인식
 usage.py         사용 현황 보내기·새 버전 안내 (G-Folder 사용현황 서버)
 textedit.py      글자 고치기 — 편집 조각 찾기, 글꼴 고르기, 원래 글자 지우고 다시 쓰기
 appsupport.py    오류 기록, 한 창에서 열기(단일 실행)
-icons.py         아이콘 (코드로 그림, 프로그램 아이콘 포함)
+icons.py         아이콘 (코드로 그림, 프로그램 아이콘은 assets/G-PDF.ico)
 build/           설치 파일 만들기 (build.py, build_setup.bat, G-PDF.iss)
 .github/         GitHub 자동 빌드 (release.yml)
-assets/          G-PDF.ico (exe·설치본용 아이콘), G-PDF.png
+assets/          G-PDF.ico (프로그램 아이콘), G-PDF_doc.ico (PDF 파일 아이콘), G-PDF.png — build/make_doc_icon.py 로 만듦
 ```
 
 ### 문서 모델 (engine.py)
