@@ -32,7 +32,7 @@ def draw(n, text=True, g=True):
         im.alpha_composite(gm,(int((L+R-f)/2-gs/2+40),130))
     return im.resize((n,n),Image.LANCZOS)
 sizes=[16,24,32,48,64,128,256]
-imgs=[draw(n, text=n>=32, g=n>=48) for n in sizes]
+imgs=[draw(n, text=n>=24, g=True) for n in sizes]   # 작은 크기에도 G 를 넣음 (16px 은 글자 없이 띠만)
 for name in ('G-PDF.ico','G-PDF_doc.ico'):
     imgs[-1].save(os.path.join(ROOT,'assets',name),sizes=[(n,n) for n in sizes],append_images=imgs[:-1])
 draw(512).save(os.path.join(ROOT,'assets','G-PDF.png'))
