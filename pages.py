@@ -111,9 +111,14 @@ class PagePanel(QListWidget):
         w = max(70, min(400, int(w)))
         if w == self.thumb_w:
             return
+        # 크기를 바꿔도 보고 있던 페이지가 그대로 보이게: 화면 맨 위에 있던 페이지를 기억해 두고 다시 맞춤
+        top_row = next((i for i in range(self.count())
+                        if self.visualItemRect(self.item(i)).bottom() > 0), -1)
         self.thumb_w = w
         self._apply_icon_size()
         self.rebuild(keep_selection=True)
+        if 0 <= top_row < self.count():
+            self.scrollToItem(self.item(top_row), QAbstractItemView.PositionAtTop)
 
     def _fit(self, i):
         """페이지 비율에 맞춘 썸네일 크기 (상자 안에 들어가게)"""

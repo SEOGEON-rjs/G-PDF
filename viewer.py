@@ -309,15 +309,30 @@ class DocView(QGraphicsView):
     def scale_factor(self):
         return self.zoom * SCREEN
 
-    def set_zoom(self, z, anchor="center", keep_fit=False):
+    def set_zoom(self, z, anchor="center", keep_fit=False, pos=None):
         z = max(ZOOM_MIN, min(ZOOM_MAX, z))
         if not keep_fit:
             self.fit_mode = None
-        self.setTransformationAnchor(QGraphicsView.AnchorUnderMouse if anchor == "mouse"
-                                     else QGraphicsView.AnchorViewCenter)
+        # 기준점(마우스 위치 또는 화면 가운데)의 문서 위치를 직접 계산해 확대 후에도 같은 자리에 둔다.
+        # Qt 의 AnchorUnderMouse 는 '마지막으로 마우스가 움직인 위치'를 쓰므로, 손 도구·쪽 이동처럼
+        # 마우스를 움직이지 않고 화면이 바뀐 뒤에는 엉뚱한 곳(예: 1쪽)을 기준으로 확대된다.
+        vp = self.viewport()
+        p = None
+        if anchor == "mouse":
+            p = pos if pos is not None else QPointF(vp.mapFromGlobal(QCursor.pos()))
+            if not QRectF(vp.rect()).contains(p):
+                p = None
+        if p is None:
+            p = QPointF(vp.rect().center())
+        sp = self.viewportTransform().inverted()[0].map(p)
+        self.setTransformationAnchor(QGraphicsView.NoAnchor)
         self.zoom = z
         s = self.scale_factor()
         self.setTransform(QTransform.fromScale(s, s))
+        d = self.viewportTransform().map(sp) - p
+        hsb, vsb = self.horizontalScrollBar(), self.verticalScrollBar()
+        hsb.setValue(hsb.value() + round(d.x()))
+        vsb.setValue(vsb.value() + round(d.y()))
         self.zoomChanged.emit(z)
         self.schedule()
 
@@ -357,7 +372,7 @@ class DocView(QGraphicsView):
         if e.modifiers() & Qt.ControlModifier:
             steps = e.angleDelta().y() / 120.0
             if steps:
-                self.set_zoom(self.zoom * (1.15 ** steps), anchor="mouse")
+                self.set_zoom(self.zoom * (1.15 ** steps), anchor="mouse", pos=e.position())
             e.accept()
             return
         super().wheelEvent(e)
